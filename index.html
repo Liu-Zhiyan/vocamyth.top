@@ -24,7 +24,7 @@
         <div class="nav-spacer"></div>
 
         <button class="nav-btn" id="themeToggle" type="button" title="切换亮暗色">
-            <span class="icon" id="themeIcon">🌙</span>
+            <span class="icon" id="themeIcon">☀️</span>
         </button>
 
         <div class="search-wrapper" id="searchWrapper">
@@ -33,15 +33,17 @@
                 <span class="label">搜索</span>
             </button>
 
-            <div class="search-box" id="searchBox" hidden>
-                <span class="search-icon">🔍</span>
-                <input type="text" id="searchInput" class="search-input"
-                       placeholder="搜索歌曲、P主或期数…"
-                       autocomplete="off" spellcheck="false">
-                <button class="search-clear" id="searchClear" type="button" title="清空">✕</button>
+            <!-- 展开层：点击搜索后向左延伸覆盖导航右侧，提供可见输入区 -->
+            <div class="search-expand" id="searchExpand" hidden>
+                <div class="search-box" id="searchBox">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="searchInput" class="search-input"
+                           placeholder="搜索歌曲、P主或期数…"
+                           autocomplete="off" spellcheck="false">
+                    <button class="search-clear" id="searchClear" type="button" title="清空">✕</button>
+                </div>
+                <div class="suggestions-panel" id="suggestionsPanel" hidden></div>
             </div>
-
-            <div class="suggestions-panel" id="suggestionsPanel" hidden></div>
         </div>
     </div>
 </nav>
@@ -98,11 +100,6 @@
                         收录时长超过 1 分钟的外语 VOCALOID / UTAU / Synthesizer V 曲目
                         （不包含中文、翻唱、非本家 Remix 及微调）。
                     </p>
-                    <div class="hero-actions">
-                        <button class="hero-btn primary" id="heroGoLatest" type="button">最新一期</button>
-                        <button class="hero-btn" id="heroGoChampions" type="button">各期榜一</button>
-                        <button class="hero-btn" id="heroGoSearch" type="button">搜索歌曲</button>
-                    </div>
                 </aside>
             </section>
 
@@ -213,16 +210,6 @@
                     <li><span class="team-role">制作</span><span class="team-name">沧纤、鼠君owo、霞云陇雾、云力的虫且、A洞A</span></li>
                     <li><span class="team-role">彩蛋</span><span class="team-name">跳缸健将、PAPE_洛白</span></li>
                     <li><span class="team-role">审核</span><span class="team-name">鼠君owo、霞云陇雾、799大手子、跳缸健将、寄汀、bc-offical、一只小歌爱雪、镜音铃Kagamine Lin、云力的虫且</span></li>
-                </ul>
-            </section>
-
-            <section class="team-section">
-                <h3 class="team-section-title">网站制作</h3>
-                <ul class="team-list">
-                    <li><span class="team-role">前端开发</span><span class="team-name">Liu Zhiyan</span></li>
-                    <li><span class="team-role">前端 UI 设计</span><span class="team-name">Liu Zhiyan</span></li>
-                    <li><span class="team-role">数据整理</span><span class="team-name">Liu Zhiyan</span></li>
-                    <li><span class="team-role">网站质检员</span><span class="team-name">晨心、独行者、煜渊</span></li>
                 </ul>
             </section>
 

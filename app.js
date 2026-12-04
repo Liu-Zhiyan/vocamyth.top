@@ -59,15 +59,13 @@
     const statWriters    = $('#statWriters');
     const latestTop5     = $('#latestTop5');
     const championsScroll = $('#championsScroll');
-    const heroGoLatest    = $('#heroGoLatest');
-    const heroGoChampions = $('#heroGoChampions');
-    const heroGoSearch    = $('#heroGoSearch');
     const videoGrid      = $('#videoGrid');
     const loadingState   = $('#loadingState');
     const loadingText    = $('#loadingText');
     const themeToggle    = $('#themeToggle');
     const themeIcon      = $('#themeIcon');
     const searchToggle   = $('#searchToggle');
+    const searchExpand   = $('#searchExpand');
     const searchBox      = $('#searchBox');
     const searchInput    = $('#searchInput');
     const searchClear    = $('#searchClear');
@@ -83,7 +81,6 @@
     let visibleMax    = 0;      // 已公布的最大期数
     let homeStatsCache = null;
     let songIndexCache = null;
-    let cardObserver   = null;
     let savedMainState = null;
 
     // ========== 工具函数 ==========
@@ -378,18 +375,32 @@
         });
     }
 
-    // ========== 卡片 ==========
+    // ========== 榜单行（左视频 / 右数据两行） ==========
+    /**
+     * 布局说明：
+     *   [名次] [左：视频] [右：数据]
+     * 右侧数据分两行：
+     *   第一行 —— 曲名 / P 主 / 排名变化 / 总分
+     *   第二行 —— 派生数据（上周排名、在榜周数、最高排名） + 互动指标
+     * 名次自左栏竖排显示，自上而下即 1、2、3…，排名层次一目了然。
+     */
     function buildCard(item, index) {
         const rank = Number(item.Ranking) || index + 1;
         const bvid = extractBvid(item.url);
         const rankChangeHtml = renderRankChange(item.rank_change);
 
-        const card = document.createElement('div');
-        card.className = 'video-card';
+        const row = document.createElement('div');
+        row.className = 'rank-row' + (rank <= 3 ? ' top3' : '');
 
-        // ----- 封面：B 站嵌入式播放器（不托管任何视频文件） -----
-        const coverWrap = document.createElement('div');
-        coverWrap.className = 'card-cover';
+        // ----- 名次 -----
+        const no = document.createElement('div');
+        no.className = 'rank-no';
+        no.textContent = rank;
+        row.appendChild(no);
+
+        // ----- 左：B 站嵌入式播放器（不托管任何视频文件） -----
+        const video = document.createElement('div');
+        video.className = 'rank-video';
 
         if (bvid) {
             const iframe = document.createElement('iframe');
@@ -400,61 +411,49 @@
             iframe.setAttribute('allowfullscreen', 'true');
             iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
             iframe.setAttribute('loading', 'lazy');
-            coverWrap.appendChild(iframe);
+            video.appendChild(iframe);
         } else {
             const ph = document.createElement('div');
             ph.className = 'cover-placeholder';
             ph.textContent = '无有效视频链接';
-            coverWrap.appendChild(ph);
+            video.appendChild(ph);
         }
+        row.appendChild(video);
 
-        const rankBadge = document.createElement('div');
-        rankBadge.className = 'rank-badge' + (rank <= 3 ? ' top3' : '');
-        rankBadge.textContent = rank;
-        coverWrap.appendChild(rankBadge);
-        card.appendChild(coverWrap);
+        // ----- 右：数据 -----
+        const data = document.createElement('div');
+        data.className = 'rank-data';
 
-        // ----- 信息区 -----
-        const info = document.createElement('div');
-        info.className = 'card-info';
+        const metricsHtml = METRIC_FIELDS.map((f) => {
+            const val = item.data ? item.data[f.key] : undefined;
+            if (val === undefined || val === null) return '';
+            return `
+                <div class="metric-row">
+                    <span class="metric-label"><span class="m-icon">${f.icon}</span>${f.label}</span>
+                    <span class="metric-value">${formatNumber(val)}</span>
+                </div>
+            `;
+        }).join('');
 
-        // 背景箭头装饰
-        const rc = Number(item.rank_change);
-        let arrowIcon = '';
-        let arrowClass = '';
-        if (rc === 2) {
-            arrowIcon = 'up.svg';   arrowClass = 'arrow-up';
-        } else if (rc === 1) {
-            arrowIcon = 'up.svg';   arrowClass = 'arrow-up';
-        } else if (rc === -1) {
-            arrowIcon = 'down.svg'; arrowClass = 'arrow-down';
-        } else if (rc === 0) {
-            arrowIcon = 'not.svg';  arrowClass = 'arrow-same';
-        }
-
-        const arrowBgHtml = arrowIcon ? `
-            <div class="card-arrow-bg ${arrowClass}" aria-hidden="true">
-                <img src="${arrowIcon}" class="arrow-deco arrow-deco-top" alt="">
-                <img src="${arrowIcon}" class="arrow-deco arrow-deco-bottom" alt="">
-            </div>
-        ` : '';
-
-        info.innerHTML = `
-            ${arrowBgHtml}
-            ${rankChangeHtml ? `<div class="rank-change-row">${rankChangeHtml}</div>` : ''}
-            <div class="card-title" title="${escapeHtml(item.name || '')}">
-                ${escapeHtml(item.name || '未知曲目')}
-            </div>
-            <div class="card-songwriter">
-                <span class="sw-label">P</span>
-                <span>${escapeHtml(item.songwriter || '未知')}</span>
-            </div>
-            <div class="card-total-score">
-                <div class="score-main">
+        data.innerHTML = `
+            <div class="rank-line-1">
+                <div class="rank-main">
+                    <div class="rank-title" title="${escapeHtml(item.name || '')}">
+                        ${escapeHtml(item.name || '未知曲目')}
+                    </div>
+                    <div class="rank-writer">
+                        <span class="sw-label">P</span>
+                        <span>${escapeHtml(item.songwriter || '未知')}</span>
+                    </div>
+                    ${rankChangeHtml ? `<div class="rank-change-row">${rankChangeHtml}</div>` : ''}
+                </div>
+                <div class="rank-side">
                     <div class="score-label">总分</div>
                     <div class="score-value">${formatNumber(item.data && item.data.total_score)}</div>
                 </div>
-                <div class="score-derived">
+            </div>
+            <div class="rank-line-2">
+                <div class="derived-group">
                     <div class="derived-item">
                         <div class="derived-label">上周排名</div>
                         <div class="derived-value">${fmtDerived(item._derived && item._derived.last_rank)}</div>
@@ -468,33 +467,21 @@
                         <div class="derived-value">${fmtDerived(item._derived && item._derived.highest_rank)}</div>
                     </div>
                 </div>
+                <div class="metrics-group">${metricsHtml}</div>
             </div>
-            <div class="card-metrics"></div>
         `;
 
-        const metrics = info.querySelector('.card-metrics');
-        METRIC_FIELDS.forEach((f) => {
-            const val = item.data ? item.data[f.key] : undefined;
-            if (val === undefined || val === null) return;
-            const row = document.createElement('div');
-            row.className = 'metric-row';
-            row.innerHTML = `
-                <span class="metric-label"><span class="m-icon">${f.icon}</span>${f.label}</span>
-                <span class="metric-value">${formatNumber(val)}</span>
-            `;
-            metrics.appendChild(row);
-        });
-
-        card.appendChild(info);
-        return card;
+        row.appendChild(data);
+        return row;
     }
 
     function renderGrid(items) {
         videoGrid.innerHTML = '';
+        videoGrid.classList.add('rank-list');
 
         if (!items || items.length === 0) {
             videoGrid.innerHTML = `
-                <div class="panel-empty" style="grid-column: 1 / -1;">
+                <div class="panel-empty">
                     <div class="empty-icon">📭</div>
                     <p>暂无周榜数据</p>
                 </div>
@@ -504,17 +491,6 @@
 
         const sorted = [...items].sort((a, b) => (Number(a.Ranking) || 0) - (Number(b.Ranking) || 0));
         sorted.forEach((item, i) => videoGrid.appendChild(buildCard(item, i)));
-
-        if (cardObserver) cardObserver.disconnect();
-        cardObserver = new IntersectionObserver((entries) => {
-            entries.forEach((e) => {
-                if (e.isIntersecting) {
-                    e.target.classList.add('visible');
-                    cardObserver.unobserve(e.target);
-                }
-            });
-        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
-        videoGrid.querySelectorAll('.video-card').forEach((c) => cardObserver.observe(c));
     }
 
     // ========== 渲染一期 ==========
@@ -535,7 +511,7 @@
             loadingState.hidden = true;
             videoGrid.hidden = false;
             videoGrid.innerHTML = `
-                <div class="panel-empty" style="grid-column: 1 / -1;">
+                <div class="panel-empty">
                     <div class="empty-icon">⚠️</div>
                     <p>第 ${ep} 期数据加载失败。<br>请确认 <code>data/Episode_${ep}.json</code> 存在。</p>
                 </div>
@@ -733,23 +709,6 @@
         });
     }
 
-    // 主视觉快捷按钮
-    if (heroGoLatest) {
-        heroGoLatest.addEventListener('click', () => {
-            const el = document.querySelector('.home-latest');
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-    }
-    if (heroGoChampions) {
-        heroGoChampions.addEventListener('click', () => {
-            const el = document.querySelector('.home-champions');
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-    }
-    if (heroGoSearch) {
-        heroGoSearch.addEventListener('click', () => activateSearch());
-    }
-
     // ========== 视图切换 ==========
     function switchView(view) {
         const wasInDetail = searchDetail && !searchDetail.hidden;
@@ -901,22 +860,25 @@
     let hoveringSuggestions = false;
     let debounceTimer = null;
 
-    function positionSearchBox() {
-        if (!searchBox || searchToggle.hidden) return;
-        const r = searchToggle.getBoundingClientRect();
-        searchBox.style.left = r.left + 'px';
-        searchBox.style.top = r.top + 'px';
-        searchBox.style.width = r.width + 'px';
-        searchBox.style.height = r.height + 'px';
-        if (!suggestionsPanel.hidden) positionSuggestions();
+    /**
+     * 展开层右缘对齐搜索按钮，向左延伸；宽度需扣除左侧留白，
+     * 避免覆盖站点 LOGO。
+     */
+    function computeSearchWidth() {
+        if (!searchToggle) return 320;
+        const rect = searchToggle.getBoundingClientRect();
+        const leftLimit = 12;                        // 距视口左缘留白
+        const logo = document.querySelector('.nav-logo');
+        const logoRight = logo ? logo.getBoundingClientRect().right + 16 : leftLimit;
+        const maxByLeft = rect.right - Math.max(leftLimit, logoRight);
+        const maxByViewport = rect.right - leftLimit;
+        const cap = Math.max(maxByLeft, 0) ? Math.min(maxByLeft, maxByViewport) : maxByViewport;
+        return Math.max(180, Math.min(400, Math.floor(cap)));
     }
 
-    function positionSuggestions() {
-        if (!searchBox || suggestionsPanel.hidden) return;
-        const r = searchBox.getBoundingClientRect();
-        suggestionsPanel.style.left = r.left + 'px';
-        suggestionsPanel.style.top = (r.bottom + 6) + 'px';
-        suggestionsPanel.style.width = Math.max(r.width, 320) + 'px';
+    function updateSearchWidth() {
+        if (!searchExpand) return;
+        searchExpand.style.setProperty('--search-w', computeSearchWidth() + 'px');
     }
 
     function updateSuggestionsVisibility() {
@@ -924,7 +886,6 @@
         const show = searchActive && suggestions.length > 0
             && (hoveringSearchBox || hoveringSuggestions || document.activeElement === searchInput);
         suggestionsPanel.hidden = !show;
-        if (show) positionSuggestions();
     }
 
     function activateSearch() {
@@ -933,10 +894,10 @@
             return;
         }
         searchActive = true;
-        searchBox.hidden = false;
+        updateSearchWidth();
+        searchExpand.hidden = false;
         searchToggle.hidden = true;
         searchInput.value = '';
-        positionSearchBox();
         setTimeout(() => searchInput.focus(), 30);
     }
 
@@ -945,8 +906,8 @@
         hoveringSearchBox = false;
         hoveringSuggestions = false;
         hideSuggestions();
-        searchBox.hidden = true;
-        searchToggle.hidden = false;
+        if (searchExpand) searchExpand.hidden = true;
+        if (searchToggle) searchToggle.hidden = false;
     }
 
     function hideSuggestions() {
@@ -1058,7 +1019,9 @@
         deactivateSearch();
     });
 
-    window.addEventListener('resize', positionSearchBox);
+    window.addEventListener('resize', () => {
+        if (searchActive) updateSearchWidth();
+    });
 
     function handleSuggestionClick(s) {
         hideSuggestions();
