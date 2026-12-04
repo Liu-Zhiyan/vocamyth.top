@@ -70,9 +70,17 @@ button { font-family: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
 .nav-btn[hidden] { display: none !important; }
 
-/* 全局取消圆角 */
+/* 全局取消圆角（仅导航图标按钮、搜索框与排名变化标签保留圆角） */
 button, input, a, div, section, aside, table, td, th, li, span, p, h1, h2, h3 {
     border-radius: 0 !important;
+}
+.nav-btn,
+.search-box,
+.suggestions-panel {
+    border-radius: 8px !important;
+}
+.rank-change {
+    border-radius: 999px !important;
 }
 
 /* ---------- 导航栏 ---------- */
@@ -111,17 +119,20 @@ button, input, a, div, section, aside, table, td, th, li, span, p, h1, h2, h3 {
 .nav-btn:hover { background: var(--surface-1); color: var(--text-0); border-color: var(--border-2); }
 .nav-btn .icon { font-size: 0.92rem; line-height: 1; }
 
-/* ---------- 搜索（点击后向左展开，覆盖导航右侧） ---------- */
+/* ---------- 搜索（点击后向左展开，与导航按钮同一水平线） ---------- */
 .search-wrapper { order: 4; position: relative; }
 .search-expand {
     position: absolute;
-    right: 0; top: 0;
+    right: 0;
+    /* 与导航行垂直居中：nav 高 60px，搜索框高 34px */
+    top: 50%;
+    transform: translateY(-50%);
     z-index: 130;
     width: var(--search-w, 320px);
     animation: searchOpen 0.16s ease-out;
 }
 @keyframes searchOpen {
-    from { width: calc(var(--search-w, 320px) * 0.45); opacity: 0.5; }
+    from { width: calc(var(--search-w, 320px) * 0.55); opacity: 0.5; }
     to   { width: var(--search-w, 320px); opacity: 1; }
 }
 .search-box {
@@ -146,10 +157,9 @@ button, input, a, div, section, aside, table, td, th, li, span, p, h1, h2, h3 {
 .search-clear:hover { color: var(--text-0); }
 
 .suggestions-panel {
-    margin-top: -1px;
+    margin-top: 4px;
     border: 1px solid var(--border-1);
-    border-top: none;
-    background: var(--bg-0);
+    background: var(--bg-1);
     overflow-y: auto;
     max-height: 60vh;
     width: 100%;
@@ -442,21 +452,58 @@ button, input, a, div, section, aside, table, td, th, li, span, p, h1, h2, h3 {
 .score-label { font-size: 0.68rem; color: var(--text-2); }
 .score-value { font-size: 1.05rem; font-weight: 700; color: var(--text-0); font-variant-numeric: tabular-nums; }
 
-/* 排名变化标签（文本，不再使用 svg 装饰） */
+/* 排名变化标签：圆角胶囊 + 原版配色（绿升 / 红降 / 黄持平 / 紫新入榜） */
 .rank-change-row { display: flex; gap: 6px; margin-top: 6px; }
 .rank-change {
     display: inline-flex; align-items: center; gap: 4px;
-    padding: 1px 7px;
-    border: 1px solid var(--border-1);
+    padding: 1px 9px;
+    border: 1px solid transparent;
     font-size: 0.68rem; font-weight: 600;
     letter-spacing: 0.02em;
-    color: var(--text-1);
     white-space: nowrap;
 }
-.rank-change.up   { color: var(--ok); }
-.rank-change.down { color: var(--bad); }
-.rank-change.same { color: var(--text-2); }
-.rank-change.new  { color: var(--text-0); border-color: var(--border-2); }
+.rank-change.up   {
+    background: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.38);
+    color: #34d399;
+}
+.rank-change.down {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.38);
+    color: #ef4444;
+}
+.rank-change.same {
+    background: rgba(251, 191, 36, 0.16);
+    border-color: rgba(251, 191, 36, 0.38);
+    color: #fbbf24;
+}
+.rank-change.new  {
+    background: rgba(180, 92, 240, 0.18);
+    border-color: rgba(180, 92, 240, 0.42);
+    color: #b45cf0;
+}
+
+/* 亮色主题下加深文字色，保证在浅底上的可读性 */
+[data-theme="light"] .rank-change.up {
+    background: rgba(5, 150, 105, 0.12);
+    border-color: rgba(5, 150, 105, 0.40);
+    color: #047857;
+}
+[data-theme="light"] .rank-change.down {
+    background: rgba(220, 38, 38, 0.10);
+    border-color: rgba(220, 38, 38, 0.36);
+    color: #b91c1c;
+}
+[data-theme="light"] .rank-change.same {
+    background: rgba(180, 130, 0, 0.12);
+    border-color: rgba(180, 130, 0, 0.40);
+    color: #8a6200;
+}
+[data-theme="light"] .rank-change.new {
+    background: rgba(124, 58, 237, 0.10);
+    border-color: rgba(124, 58, 237, 0.36);
+    color: #6d28d9;
+}
 
 /* 第二行：派生数据 + 互动指标 */
 .rank-line-2 {

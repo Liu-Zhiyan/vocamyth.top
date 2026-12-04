@@ -1130,15 +1130,38 @@
     const docTitle = $('#docTitle');
     const docBody = $('#docBody');
 
+    /*
+     * 弹窗打开时锁定背景滚动。
+     * 注意两点：
+     *  1) 只改纵向滚动（overflow-y），横向的 overflow-x:hidden 始终保留，
+     *     避免用 overflow 简写把样式表里的设置一并覆盖；
+     *  2) 纵向滚动条消失会让整页内容向右跳一段，按滚动条宽度补 padding-right。
+     */
+    let openModalCount = 0;
+
+    function lockScroll() {
+        if (openModalCount++ > 0) return;
+        const sbw = window.innerWidth - document.documentElement.clientWidth;
+        document.body.style.overflowY = 'hidden';
+        if (sbw > 0) document.body.style.paddingRight = sbw + 'px';
+    }
+
+    function unlockScroll() {
+        if (openModalCount > 0) openModalCount--;
+        if (openModalCount > 0) return;
+        document.body.style.removeProperty('overflow-y');
+        document.body.style.removeProperty('padding-right');
+    }
+
     function openModal(m) {
         if (!m) return;
         m.hidden = false;
-        document.body.style.overflow = 'hidden';
+        lockScroll();
     }
     function closeModal(m) {
         if (!m) return;
         m.hidden = true;
-        document.body.style.overflow = '';
+        unlockScroll();
     }
 
     document.querySelectorAll('.modal').forEach((m) => {
