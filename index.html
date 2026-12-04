@@ -1,154 +1,281 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>外语 VOCALOID 曲目神话榜</title>
-<style>
-  :root{
-    --bg:#0e0f12;
-    --fg:#f2f3f5;
-    --muted:#8b8f98;
-    --line:#23262c;
-    --accent:#4fd1c5;
-  }
-
-  *{ box-sizing:border-box; }
-
-  html,body{ height:100%; }
-
-  body{
-    margin:0;
-    background:var(--bg);
-    color:var(--fg);
-    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-                "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    -webkit-font-smoothing:antialiased;
-    display:flex;
-    flex-direction:column;
-    min-height:100vh;
-    position:relative;
-    overflow-x:hidden;
-  }
-
-  /* 极淡的背景光晕 */
-  body::before{
-    content:"";
-    position:fixed;
-    inset:0;
-    background:
-      radial-gradient(50rem 30rem at 50% -10%, rgba(79,209,197,.10), transparent 70%),
-      radial-gradient(40rem 25rem at 50% 110%, rgba(120,140,255,.07), transparent 70%);
-    pointer-events:none;
-  }
-
-  main{
-    flex:1;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    padding:6vh 1.5rem;
-    position:relative;
-    z-index:1;
-  }
-
-  .eyebrow{
-    font-size:.72rem;
-    letter-spacing:.34em;
-    text-transform:uppercase;
-    color:var(--muted);
-    margin-bottom:2rem;
-    animation:fadeUp .8s ease both;
-  }
-
-  h1{
-    margin:0;
-    font-size:clamp(1.7rem, 5.2vw, 3.1rem);
-    font-weight:600;
-    letter-spacing:.06em;
-    line-height:1.35;
-    animation:fadeUp .8s .08s ease both;
-  }
-
-  .rule{
-    width:52px;
-    height:1px;
-    background:var(--accent);
-    opacity:.7;
-    margin:2.1rem 0;
-    animation:fadeUp .8s .16s ease both;
-  }
-
-  .subtitle{
-    margin:0;
-    font-size:clamp(.9rem, 2.4vw, 1.06rem);
-    color:var(--muted);
-    letter-spacing:.14em;
-    animation:fadeUp .8s .24s ease both;
-  }
-
-  footer{
-    position:relative;
-    z-index:1;
-    padding:1.9rem 1.5rem 2.2rem;
-    border-top:1px solid var(--line);
-    text-align:center;
-    font-size:.79rem;
-    line-height:2;
-    color:var(--muted);
-    letter-spacing:.03em;
-  }
-
-  footer a{
-    color:var(--muted);
-    text-decoration:none;
-    border-bottom:1px solid transparent;
-    transition:color .25s, border-color .25s;
-  }
-
-  footer a:hover,
-  footer a:focus-visible{
-    color:var(--accent);
-    border-color:var(--accent);
-    outline:none;
-  }
-
-  .dot{ margin:0 .5em; opacity:.45; }
-
-  @keyframes fadeUp{
-    from{ opacity:0; transform:translateY(14px); }
-    to{ opacity:1; transform:translateY(0); }
-  }
-
-  @media (prefers-reduced-motion: reduce){
-    *{ animation:none !important; transition:none !important; }
-  }
-</style>
+<title>VOCALOID-Myth · 周榜</title>
+<meta name="description" content="VOCALOID-Myth 外语 VOCALOID 曲目周神话榜数据站 · Powered by FengFuture AI">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <main>
+<!-- 背景层 -->
+<div class="bg-canvas"></div>
+<div class="bg-grid"></div>
 
-    <h1>外语 VOCALOID 曲目神话榜</h1>
+<!-- ============ 导航栏（固定置顶） ============ -->
+<nav class="nav" id="nav">
+    <div class="nav-inner" id="navInner">
+        <a href="./" class="nav-logo" id="siteLogo">
+            <span class="mark" id="logoMark">VM</span>
+            <span class="logo-text" id="logoText">VOCALOID-Myth</span>
+        </a>
 
-    <div class="rule"></div>
+        <div class="nav-spacer"></div>
 
-    <p class="subtitle">网页功能即将上线 · 敬请期待</p>
-  </main>
+        <button class="nav-btn" id="themeToggle" type="button" title="切换亮暗色">
+            <span class="icon" id="themeIcon">🌙</span>
+        </button>
 
-  <footer>
-    <div>
-      © 2026 vocaloid-myth.
-      <span class="dot">·</span>
-      <a href="https://gitee.com/fengfutureteam" target="_blank" rel="noopener noreferrer">Powered by FengFuture AI</a>
+        <div class="search-wrapper" id="searchWrapper">
+            <button class="nav-btn" id="searchToggle" type="button" title="搜索">
+                <span class="icon">🔍</span>
+                <span class="label">搜索</span>
+            </button>
+
+            <div class="search-box" id="searchBox" hidden>
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" class="search-input"
+                       placeholder="搜索歌曲、P主或期数…"
+                       autocomplete="off" spellcheck="false">
+                <button class="search-clear" id="searchClear" type="button" title="清空">✕</button>
+            </div>
+
+            <div class="suggestions-panel" id="suggestionsPanel" hidden></div>
+        </div>
     </div>
-    <div>
-      联系邮箱：
-      <a href="mailto:liuzhiyan0912@outlook.com">liuzhiyan0912@outlook.com</a>
+</nav>
+
+<!-- ============ 主内容区 ============ -->
+<main class="main-content">
+
+    <!-- 切换栏 -->
+    <div class="switch-bar">
+        <div class="switch-group" id="switchGroup">
+            <button class="switch-btn active" data-view="all" type="button">主页</button>
+            <button class="switch-btn" data-view="weekly" type="button">周榜</button>
+        </div>
+
+        <!-- 期数下拉选择器 -->
+        <div class="period-selector" id="periodSelector" hidden>
+            <button class="period-trigger" id="periodTrigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                <span class="period-name" id="periodName">第 1 期</span>
+                <span class="period-dates" id="periodDates">—</span>
+                <span class="period-arrow" id="periodArrow">▾</span>
+            </button>
+            <div class="period-dropdown" id="periodDropdown" hidden>
+                <div class="period-list" id="periodList" role="listbox"></div>
+            </div>
+        </div>
     </div>
-  </footer>
+
+    <div class="panel" id="panel">
+        <!-- ============ 主页 ============ -->
+        <div class="home-page" id="homePage">
+
+            <!-- 1. 公告条（默认隐藏，有内容才显示） -->
+            <div class="announce-bar" id="announceBar" hidden>
+                <span class="announce-icon">📢</span>
+                <span class="announce-text" id="announceText"></span>
+            </div>
+
+            <!-- 2 + 3. 主视觉：左视频，右信息 -->
+            <section class="home-hero">
+                <div class="hero-video">
+                    <div class="hero-video-frame" id="heroVideoFrame">
+                        <div class="loading-spinner"></div>
+                    </div>
+                    <div class="hero-video-meta">
+                        <span class="hero-ep" id="heroEp">第 — 期</span>
+                        <span class="hero-dates" id="heroDates">—</span>
+                    </div>
+                </div>
+
+                <aside class="hero-info">
+                    <h1 class="hero-title">VOCALOID-Myth</h1>
+                    <p class="hero-subtitle">外语 VOCALOID 曲目周神话榜数据站</p>
+                    <p class="hero-desc">
+                        收录时长超过 1 分钟的外语 VOCALOID / UTAU / Synthesizer V 曲目
+                        （不包含中文、翻唱、非本家 Remix 及微调）。
+                    </p>
+                    <div class="hero-actions">
+                        <button class="hero-btn primary" id="heroGoLatest" type="button">最新一期</button>
+                        <button class="hero-btn" id="heroGoChampions" type="button">各期榜一</button>
+                        <button class="hero-btn" id="heroGoSearch" type="button">搜索歌曲</button>
+                    </div>
+                </aside>
+            </section>
+
+            <!-- 4. 统计卡片 -->
+            <section class="home-stats reveal">
+                <div class="stat-card">
+                    <div class="stat-value" id="statEpisodes">—</div>
+                    <div class="stat-label">已收录期数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statSongs">—</div>
+                    <div class="stat-label">上榜歌曲</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statWriters">—</div>
+                    <div class="stat-label">参与 P 主</div>
+                </div>
+            </section>
+
+            <!-- 5. 最新一期 TOP 5 -->
+            <section class="home-latest reveal">
+                <h2 class="home-section-title">最新一期 · TOP 5</h2>
+                <div class="latest-list" id="latestTop5"></div>
+            </section>
+
+            <!-- 6. 每期榜一横向滚动 -->
+            <section class="home-champions reveal">
+                <h2 class="home-section-title">各期榜一</h2>
+                <div class="champions-scroll" id="championsScroll"></div>
+            </section>
+
+            <!-- 7. 数据来源 -->
+            <section class="home-source reveal">
+                <h2 class="home-section-title">数据来源</h2>
+                <p>
+                    本站数据来源于 B 站 UP 主 <strong>vocabili.top</strong> 每期周榜视频，
+                    由运营方采集、整理并人工校验后以静态数据文件的形式随站点一同发布。
+                    本网站仅作非商业性展示，所有视频播放均通过 Bilibili 官方播放器实现。
+                </p>
+            </section>
+
+        </div>
+
+        <div class="video-grid" id="videoGrid" hidden></div>
+        <div class="search-detail" id="searchDetail" hidden></div>
+    </div>
+
+    <!-- 加载状态 -->
+    <div class="loading" id="loadingState" hidden>
+        <div class="loading-spinner"></div>
+        <p id="loadingText">正在加载周榜数据…</p>
+    </div>
+</main>
+
+<!-- ============ 页脚 ============ -->
+<footer class="footer">
+    <div class="footer-inner">
+        <ul class="footer-links">
+            <li><a href="#" id="linkTeam">制作成员</a></li>
+            <li><a href="#" id="linkAgreement" data-modal="agreement">用户协议</a></li>
+            <li><a href="#" id="linkPrivacy" data-modal="privacy">隐私政策</a></li>
+            <li><a href="#" id="linkFeedback">网页问题反馈</a></li>
+        </ul>
+        <div class="footer-bottom">
+            <div class="footer-brand">
+                <span class="mark">VM</span>
+                <span>VOCALOID-Myth</span>
+            </div>
+            <p class="footer-copy">© 2026 VOCALOID-Myth. Powered by FengFuture AI.</p>
+        </div>
+    </div>
+</footer>
+
+<!-- ============ 通用弹窗（用户协议 / 隐私政策） ============ -->
+<div class="modal" id="docModal" hidden>
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="docTitle">
+        <div class="modal-header">
+            <h3 class="modal-title" id="docTitle">文档</h3>
+            <button class="modal-close" id="docClose" aria-label="关闭" type="button">✕</button>
+        </div>
+        <div class="modal-body" id="docBody">
+            <div class="modal-loading">
+                <div class="loading-spinner"></div>
+                <p>正在加载…</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ 制作成员弹窗 ============ -->
+<div class="modal" id="teamModal" hidden>
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="teamTitle">
+        <div class="modal-header">
+            <h3 class="modal-title" id="teamTitle">制作成员</h3>
+            <button class="modal-close" id="teamClose" aria-label="关闭" type="button">✕</button>
+        </div>
+        <div class="modal-body" id="teamBody">
+
+            <section class="team-section">
+                <h3 class="team-section-title">视频运营团队</h3>
+                <ul class="team-list">
+                    <li><span class="team-role">负责人</span><span class="team-name">请入术本文</span></li>
+                    <li><span class="team-role">设计师</span><span class="team-name">请入术本文</span></li>
+                    <li><span class="team-role">运营</span><span class="team-name">请入术本文</span></li>
+                    <li><span class="team-role">策划</span><span class="team-name">小小平果baka</span></li>
+                    <li><span class="team-role">制作</span><span class="team-name">沧纤、鼠君owo、霞云陇雾、云力的虫且、A洞A</span></li>
+                    <li><span class="team-role">彩蛋</span><span class="team-name">跳缸健将、PAPE_洛白</span></li>
+                    <li><span class="team-role">审核</span><span class="team-name">鼠君owo、霞云陇雾、799大手子、跳缸健将、寄汀、bc-offical、一只小歌爱雪、镜音铃Kagamine Lin、云力的虫且</span></li>
+                </ul>
+            </section>
+
+            <section class="team-section">
+                <h3 class="team-section-title">网站制作</h3>
+                <ul class="team-list">
+                    <li><span class="team-role">前端开发</span><span class="team-name">Liu Zhiyan</span></li>
+                    <li><span class="team-role">前端 UI 设计</span><span class="team-name">Liu Zhiyan</span></li>
+                    <li><span class="team-role">数据整理</span><span class="team-name">Liu Zhiyan</span></li>
+                    <li><span class="team-role">网站质检员</span><span class="team-name">晨心、独行者、煜渊</span></li>
+                </ul>
+            </section>
+
+            <section class="team-section">
+                <h3 class="team-section-title">网站运营信息</h3>
+                <ul class="team-list">
+                    <li><span class="team-role">服务端开发方</span><span class="team-name">风未来人工智能技术研究团队</span></li>
+                    <li><span class="team-role">服务端代理方</span><span class="team-name">阿里云计算有限公司 · 阿里云边缘安全加速（Edge Security Acceleration, ESA）</span></li>
+                    <li><span class="team-role">网站运营方</span><span class="team-name">VOCALOID-Myth_Atel</span></li>
+                </ul>
+            </section>
+
+        </div>
+    </div>
+</div>
+
+<!-- ============ 网页问题反馈弹窗 ============ -->
+<div class="modal" id="feedbackModal" hidden>
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+        <div class="modal-header">
+            <h3 class="modal-title" id="feedbackTitle">网页问题反馈</h3>
+            <button class="modal-close" id="feedbackClose" aria-label="关闭" type="button">✕</button>
+        </div>
+        <div class="modal-body" id="feedbackBody">
+            <p class="feedback-desc">
+                如果您在使用本网站过程中遇到任何问题，或对网站功能有任何建议，
+                欢迎通过以下邮箱与我们联系。我们会在收到反馈后尽快处理。
+            </p>
+
+            <div class="feedback-email-box">
+                <span class="feedback-email" id="feedbackEmail">liuzhiyan0912@outlook.com</span>
+                <button class="feedback-copy" id="feedbackCopy" type="button">复制</button>
+            </div>
+
+            <div class="feedback-actions">
+                <a class="feedback-btn primary"
+                   href="mailto:liuzhiyan0912@outlook.com?subject=%E3%80%90VOCALOID-Myth%E3%80%91%E7%BD%91%E9%A1%B5%E9%97%AE%E9%A2%98%E5%8F%8D%E9%A6%88"
+                   target="_blank" rel="noopener">打开邮件客户端</a>
+                <a class="feedback-btn"
+                   href="https://github.com/Liu-Zhiyan/vocamyth.top/issues"
+                   target="_blank" rel="noopener">提交 Issue</a>
+            </div>
+
+            <p class="feedback-note">
+                提示：通过邮件反馈时，建议附上问题截图、访问时间以及您的浏览器类型，
+                便于我们更快定位问题。
+            </p>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
 
 </body>
 </html>
