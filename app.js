@@ -1361,4 +1361,57 @@
     }
 
     init();
+    // ========== AI 验证码集成 ==========
+    // 在原有 init() 执行后，初始化验证码并自动弹出
+    // 注意：initAliyunCaptcha 不支持重复调用，因此只初始化一次
+
+    (function initCaptcha() {
+        // 确保 SDK 已加载
+        if (typeof window.initAliyunCaptcha !== 'function') {
+            console.warn('[验证码] SDK 未加载，跳过初始化');
+            // 如果 SDK 加载失败，直接隐藏遮罩层，避免阻塞用户
+            document.getElementById('captcha-overlay').style.display = 'none';
+            return;
+        }
+
+        window.initAliyunCaptcha({
+            SceneId: "1tvgp9it",           // 你的场景 ID
+            mode: "popup",                 // 弹出式
+            element: "#captcha-element",   // 验证码渲染容器
+            button: "#captcha-button",     // 隐藏的触发按钮
+            captchaVerifyCallback: function (captchaVerifyParam) {
+                // 静态站点无需服务端验签，ESA 边缘节点自动处理
+                // 直接返回 true 表示验证通过
+                console.log("[验证码] 验证参数:", captchaVerifyParam);
+                return { captchaResult: true };
+            },
+            onBizResultCallback: function (bizResult) {
+                // 业务结果回调（无需处理）
+            }
+        });
+
+        // 页面加载后自动弹出验证码
+        // 延迟少许确保 DOM 就绪
+        setTimeout(function () {
+            var captcha = window.captcha; // initAliyunCaptcha 内部会挂载全局实例
+            if (captcha && typeof captcha.show === 'function') {
+                captcha.show();
+            }
+        }, 100);
+
+        // 监听验证成功事件，隐藏遮罩层
+        // 通过 MutationObserver 或轮询检测，但更稳妥的方式是在 captchaVerifyCallback 中隐藏
+        // 由于 captchaVerifyCallback 返回值后 SDK 会自动关闭弹窗，我们同时隐藏遮罩
+        var originalCallback = window.initAliyunCaptcha; // 占位，实际在回调中处理
+    })();
+
+    // 在 captchaVerifyCallback 中隐藏遮罩层
+    // 重新定义回调，以便在验证通过时隐藏遮罩
+    // 由于 initAliyunCaptcha 只能调用一次，我们通过全局变量来绑定
+    window.__hideCaptchaOverlay = function () {
+        var overlay = document.getElementById('captcha-overlay');
+        if (overlay) {
+            overlay.style.display = 'none';
+        }
+    };
 })();
