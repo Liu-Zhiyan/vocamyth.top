@@ -773,9 +773,8 @@ button, input, a, div, section, aside, table, td, th, li, span, p, h1, h2, h3 {
 }
 
 /* ==========================================================
-   AI 验证码专属样式（覆盖全局重置带来的影响）
+   AI 验证码专属样式（自适应卡片布局）
    ========================================================== */
-/* 自定义全屏遮罩层 */
 #captcha-overlay {
     position: fixed;
     top: 0;
@@ -791,24 +790,37 @@ button, input, a, div, section, aside, table, td, th, li, span, p, h1, h2, h3 {
     align-items: center;
 }
 
-/* 验证码容器：强制白底、加圆角、阴影和充足的内边距 */
+/* 外层卡片：由内容自适应尺寸，提供统一的视觉边框 */
 #captcha-element {
     background: #ffffff !important;
     border-radius: 8px !important;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important;
     padding: 20px 24px !important;
-    width: 360px !important;
-    max-width: 90vw !important;
+    width: fit-content !important;
+    max-width: 92vw !important;
     box-sizing: border-box !important;
+    display: inline-block !important;
+    overflow: hidden !important;
 }
 
-/* 强力覆盖内部所有文字颜色，解决全局白字问题 */
+/* 修正文字颜色（仅按阿里云允许的方式覆写颜色与字体） */
+#captcha-element,
 #captcha-element * {
     color: #333333 !important;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif !important;
 }
 
-/* 修正标题区域的排版（解决上下过于紧凑） */
+/* 限制 logo 与媒体元素大小，避免溢出 */
+#captcha-element img,
+#captcha-element svg {
+    max-width: 80px !important;
+    max-height: 40px !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+}
+
+/* 修正内部标题区域排版 */
 #captcha-element div[class*="header"] {
     margin-bottom: 16px !important;
     display: flex;
@@ -819,4 +831,9 @@ button, input, a, div, section, aside, table, td, th, li, span, p, h1, h2, h3 {
     font-size: 16px !important;
     font-weight: 600 !important;
     color: #111111 !important;
+}
+
+#captcha-element > div {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
 }

@@ -1365,7 +1365,6 @@
     (function initCaptcha() {
         const overlay = document.getElementById('captcha-overlay');
 
-        // 兜底：如果关键元素不存在，或 SDK 未加载，直接隐藏遮罩放行
         if (!overlay) return;
         if (typeof window.initAliyunCaptcha !== 'function') {
             console.warn('[验证码] SDK 未加载，跳过初始化');
@@ -1375,18 +1374,18 @@
 
         window.initAliyunCaptcha({
             SceneId: "1tvgp9it",
-            mode: "embed",                 // 关键修改：改为嵌入模式
-            element: "#captcha-element",   // 验证码将在这个元素内渲染
+            mode: "embed",
+            element: "#captcha-element",
+            immediate: true,
+            // 按照阿里云官方推荐的最小宽度/标准高度传给 SDK 内部组件
+            slideStyle: { width: 360, height: 44 },
             captchaVerifyCallback: function (captchaVerifyParam) {
                 console.log("[验证码] 验证参数:", captchaVerifyParam);
-                // 验证通过，隐藏遮罩层
                 const overlay = document.getElementById('captcha-overlay');
                 if (overlay) overlay.style.display = 'none';
                 return { captchaResult: true };
             },
-            onBizResultCallback: function (bizResult) {
-                // 业务结果回调（无需处理）
-            }
+            onBizResultCallback: function (bizResult) {}
         });
     })();
 })();
