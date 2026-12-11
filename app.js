@@ -1362,14 +1362,11 @@
 
     init();
     // ========== AI 验证码集成 ==========
-    // 在原有 init() 执行后，初始化验证码并自动弹出
-
     (function initCaptcha() {
         const overlay = document.getElementById('captcha-overlay');
-        const captchaButton = document.getElementById('captcha-button');
 
         // 兜底：如果关键元素不存在，或 SDK 未加载，直接隐藏遮罩放行
-        if (!overlay || !captchaButton) return;
+        if (!overlay) return;
         if (typeof window.initAliyunCaptcha !== 'function') {
             console.warn('[验证码] SDK 未加载，跳过初始化');
             overlay.style.display = 'none';
@@ -1377,14 +1374,9 @@
         }
 
         window.initAliyunCaptcha({
-            SceneId: "1tvgp9it",           // 你的场景 ID
-            mode: "popup",                 // 弹出式
-            element: "#captcha-element",   // 验证码渲染容器
-            button: "#captcha-button",     // 隐藏的触发按钮
-            getInstance: function (instance) {
-                // 通过官方推荐的回调获取验证码实例
-                window.__captchaInstance = instance;
-            },
+            SceneId: "1tvgp9it",
+            mode: "embed",                 // 关键修改：改为嵌入模式
+            element: "#captcha-element",   // 验证码将在这个元素内渲染
             captchaVerifyCallback: function (captchaVerifyParam) {
                 console.log("[验证码] 验证参数:", captchaVerifyParam);
                 // 验证通过，隐藏遮罩层
@@ -1396,20 +1388,5 @@
                 // 业务结果回调（无需处理）
             }
         });
-
-        // 关键修正：不再调用 captcha.show()，而是触发隐藏按钮的点击事件
-        // 延迟 500ms 等待 SDK 完成内部绑定，避免因 DOM 未就绪导致点击无效
-        setTimeout(function () {
-            if (typeof captchaButton.click === 'function') {
-                captchaButton.click();
-            }
-        }, 500);
-
-        // 可选：如果长时间未弹出，提供兜底隐藏（避免永久卡死）
-        setTimeout(function () {
-            const overlay = document.getElementById('captcha-overlay');
-            // 如果验证码实例未创建，或者弹窗未出现，保守放行
-            // 实际可根据控制台日志判断，此处仅作极端情况兜底
-        }, 5000);
     })();
 })();

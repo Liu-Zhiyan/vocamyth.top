@@ -775,7 +775,7 @@ button, input, a, div, section, aside, table, td, th, li, span, p, h1, h2, h3 {
 /* ==========================================================
    AI 验证码专属样式（覆盖全局重置带来的影响）
    ========================================================== */
-/* 遮罩层 */
+/* 自定义全屏遮罩层 */
 #captcha-overlay {
     position: fixed;
     top: 0;
@@ -791,52 +791,32 @@ button, input, a, div, section, aside, table, td, th, li, span, p, h1, h2, h3 {
     align-items: center;
 }
 
-/* 验证码容器：美化外框，加圆角和阴影 */
+/* 验证码容器：强制白底、加圆角、阴影和充足的内边距 */
 #captcha-element {
     background: #ffffff !important;
     border-radius: 8px !important;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important;
-    padding: 24px !important; /* 解决上下过于紧凑的问题 */
-    width: 400px !important; /* 固定宽度，避免变形 */
+    padding: 20px 24px !important;
+    width: 360px !important;
     max-width: 90vw !important;
     box-sizing: border-box !important;
 }
 
-/* 强行修正验证码内部的所有文字颜色为深色，解决“白底白字” */
+/* 强力覆盖内部所有文字颜色，解决全局白字问题 */
 #captcha-element * {
     color: #333333 !important;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif !important;
 }
 
-/* 修正 SDK 内部标题的边距 */
-#captcha-element .aliyun-captcha-header {
+/* 修正标题区域的排版（解决上下过于紧凑） */
+#captcha-element div[class*="header"] {
     margin-bottom: 16px !important;
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
-#captcha-element .aliyun-captcha-title {
+#captcha-element div[class*="title"] {
     font-size: 16px !important;
     font-weight: 600 !important;
-    color: #1a1a1a !important;
-}
-
-/* 修正验证码主体区域的边距和边框 */
-#captcha-element .aliyun-captcha-body {
-    margin-top: 8px !important;
-}
-#captcha-element .aliyun-captcha-box {
-    border: 1px solid #e0e0e0 !important;
-    border-radius: 4px !important;
-    background: #f9f9f9 !important;
-}
-
-/* 如果验证码标题中有 checkbox，修正其样式 */
-#captcha-element .aliyun-captcha-checkbox {
-    margin-right: 12px !important;
-}
-
-/* 隐藏内联的触发按钮（保持兼容性） */
-#captcha-button {
-    display: none !important;
+    color: #111111 !important;
 }
